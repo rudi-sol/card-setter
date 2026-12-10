@@ -24,6 +24,9 @@ def sign(message, width=18, paper="a4"):
             x = 90 - .3 * len(row) * font
             y = 42.5 + ((len(rows)-1)/2 - i) * 1.2*font - .24*font
             literal = "".join(("\\" if c in "()\\" else "") + c for c in row)
+            # Octal keeps the PDF itself ASCII even for accented names.
+            literal = "".join(c if ord(c) < 128 else f"\\{c.encode('cp1252')[0]:03o}"
+                              for c in literal)
             ops.append(f"1 0 0 1 {x:.5f} {y:.5f} Tm ({literal}) Tj")
         ops.append("ET Q")
     stream = ("\n".join(ops) + "\nQ\n").encode("ascii")
@@ -31,7 +34,7 @@ def sign(message, width=18, paper="a4"):
                b"<< /Type /Pages /Count 1 /Kids [3 0 R] >>",
                (f"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 {pw} {ph}] "
                 "/Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>").encode(),
-               b"<< /Type /Font /Subtype /Type1 /BaseFont /Courier >>",
+               b"<< /Type /Font /Subtype /Type1 /BaseFont /Courier /Encoding /WinAnsiEncoding >>",
                f"<< /Length {len(stream)} >>\nstream\n".encode() + stream + b"endstream"]
     data = bytearray(b"%PDF-1.4\n")
     offsets = []

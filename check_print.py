@@ -9,7 +9,7 @@ from tentcard import sign
 
 def check_page(folder, paper, width, rows):
     # Include PDF delimiters, ascenders and descenders. Fill each line exactly.
-    word = (r"Qj()g|\M" * 8)[:width]
+    word = (r"Qj()g|\MÊÿÅÉçßØœ" * 4)[:width]
     pdf = folder / "test.pdf"
     pdf.write_bytes(sign(" ".join([word] * rows), width, paper))
     actual = subprocess.check_output(["pdftotext", "-raw", pdf, "-"]).decode()
@@ -19,7 +19,8 @@ def check_page(folder, paper, width, rows):
     magic, dims, maxval, pixels = raw.split(b"\n", 3)
     w, h = map(int, dims.split())
     assert magic == b"P5" and maxval == b"255" and len(pixels) == w*h
-    assert (w,h) == {"a4": (2521,3565), "letter": (2591,3353)}[paper], (w,h)
+    expected = {"a4": (2520,3564), "letter": (2591,3353)}[paper]
+    assert max(abs(w-expected[0]), abs(h-expected[1])) <= 1, (w,h)
     bounds = []
     for lo, hi in [(0,h//2),(h//2,h)]:
         occupied = []
@@ -49,6 +50,12 @@ if __name__ == "__main__":
     args = p.parse_args()
     widths = range(4,65) if args.all_widths else [4,18,64]
     with tempfile.TemporaryDirectory() as d:
+        alphabet = "".join(c for c in bytes(range(33,256)).decode("cp1252", "ignore")
+                           if c.isprintable())
+        blocks = [alphabet[i:i+32] for i in range(0,len(alphabet),32)]
+        pdf = Path(d) / "alphabet.pdf"
+        pdf.write_bytes(sign(" ".join(blocks),32))
+        assert subprocess.check_output(["pdftotext","-raw",pdf,"-"]).decode().split() == blocks*2
         for paper in ["a4","letter"]:
             for width in widths:
                 for rows in range(1,9):

@@ -1,16 +1,24 @@
-"""Set one printable-ASCII placard in a monospaced face."""
+"""Set one Western European placard in a monospaced face."""
 import argparse
 import sys
 import re
+import unicodedata
 
 
 def setcard(message, width):
     if width <= 0:
         raise ValueError("width must be positive")
     # A nonbreaking space is one printed cell, not a candidate cut.
+    message = unicodedata.normalize("NFC", message)
     words = [w.replace("\u00a0", " ") for w in re.split(r"[ \t\n\r\v\f]+", message) if w]
-    if any(not w.isascii() or not w.isprintable() for w in words):
-        raise ValueError("use printable ASCII words (width is in monospace cells)")
+    for w in words:
+        try:
+            w.encode("cp1252")
+        except UnicodeEncodeError as exc:
+            raise ValueError(f"unsupported character U+{ord(w[exc.start]):04X}: "
+                             "use printable Windows-1252") from None
+        if not w.isprintable():
+            raise ValueError("use printable words, not control or invisible characters")
     if any(len(w) > width for w in words):
         raise ValueError("one word is wider than the card")
     n = len(words)

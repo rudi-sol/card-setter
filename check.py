@@ -46,5 +46,13 @@ for message,width in [("",18),("ok",3),("ok",65),("word " * 9,4),("x"*19,18)]:
         pass
     else:
         raise AssertionError((message,width))
+assert setcard("Re\u0301serve\u0301 pour Zoe\u0308", 7) == ["Réservé", "pour", "Zoë"]
+for bad in ["many\u200bwords", "a\u00adb", "unknown 漢"]:
+    try:
+        sign(bad)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError(bad)
 assert sign("ok", 4).startswith(b"%PDF-1.4")
 print("invalid signs rejected; minimum-width sign accepted")

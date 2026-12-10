@@ -22,10 +22,12 @@ Want just the centered text? Substitute setcard.py:
        light on for
       the last boat
 
-Use printable ASCII words; whitespace between them collapses. The one extra
-character is a nonbreaking space (U+00A0): use it between words that must
-stay together, such as “not enter”. The program won't guess where splitting
-changes your meaning. An unbreakable word or phrase wider than the line fails.
+Input is ordinary Unicode text. For example, “Réservé pour Zoë” and
+“Nøkkel til båten” work, including decomposed accents. The PDF uses Courier's
+Western European character set (Windows-1252); the setter rejects unsupported
+characters instead of substituting a box. Spaces, tabs and line breaks between
+words collapse. A nonbreaking space (U+00A0) keeps words such as “not enter”
+together. An unbreakable phrase wider than the line fails.
 
 Run the checks with `python3 check.py`.
 For a print check, install Poppler's command line tools and run
